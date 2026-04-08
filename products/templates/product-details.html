@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+    <!-- Product Details -->
+    <section class="product-details">
+        <div class="container">
+            <div class="product-breadcrumb">
+                <a href="{% url 'home' %}">Home</a>
+                {% if product.category.parent %}
+                    <span>/</span>
+                    <a href="{% url 'product_list' %}?category={{ product.category.parent.slug }}">{{ product.category.parent.name }}</a>
+                {% endif %}
+                <span>/</span>
+                <a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+                <span>/</span>
+                <span>{{ product.name }}</span>
+            </div>
+            <div class="product-main">
+                <!-- Product Images -->
+                <div class="product-images">
+                    <div class="main-image">
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+                    </div>
+                    <div class="thumbnail-images">
+                        {% for img in product.images.all %}
+                            <div class="thumbnail active">
+                                <img src="{{ img.image.url }}">
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <!-- Product Info -->
+                <div class="product-info">
+                    <h1>{{ product.name }}</h1>
+                    <div class="product-price">
+                        <span class="current-price">${{ product.base_price }}</span>
+                    </div>
+                    <p class="product-description">{{ product.description }}</p>
+                    <!-- ✅ SINGLE FORM STARTS HERE -->
+                    <form method="post" action="{% url 'add_to_cart' product.id %}">
+                        {% csrf_token %}
+                        <!-- Color Selection -->
+                        <div class="product-option">
+                            <h3>
+                                Color: <span id="selectedColor">Black</span>
+                            </h3>
+                            <div class="color-options">
+                                <div class="color-option active"
+                                     data-color="black"
+                                     style="background-color: #000"></div>
+                                <div class="color-option"
+                                     data-color="white"
+                                     style="background-color: #fff;
+                                            border: 1px solid #ddd"></div>
+                                <div class="color-option"
+                                     data-color="gray"
+                                     style="background-color: #4a4a4a"></div>
+                                <div class="color-option"
+                                     data-color="navy"
+                                     style="background-color: #001f3f"></div>
+                            </div>
+                        </div>
+                        <!-- Size Selection -->
+                        <div class="product-option">
+                            <h3>
+                                Size: <span id="selectedSize">Medium (M)</span>
+                            </h3>
+                            <div class="size-options">
+                                <button type="button" class="size-btn" data-size="XS">XS</button>
+                                <button type="button" class="size-btn" data-size="S">S</button>
+                                <button type="button" class="size-btn active" data-size="M">M</button>
+                                <button type="button" class="size-btn" data-size="L">L</button>
+                                <button type="button" class="size-btn" data-size="XL">XL</button>
+                                <button type="button" class="size-btn" data-size="XXL">XXL</button>
+                            </div>
+                        </div>
+                        <!-- Quantity -->
+                        <div class="product-option">
+                            <h3>Quantity</h3>
+                            <div class="quantity-selector">
+                                <button type="button" class="qty-btn minus">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number"
+                                       name="quantity"
+                                       id="quantity"
+                                       value="1"
+                                       min="1"
+                                       max="10">
+                                <button type="button" class="qty-btn plus">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Submit -->
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+                    </form>
+                    <!-- ✅ SINGLE FORM ENDS HERE -->
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

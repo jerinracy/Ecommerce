@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+    <section class="payment-section">
+        <div class="container">
+            <div class="payment-header">
+                <h1>Checkout</h1>
+                <div class="payment-steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span class="step-text">Shopping Cart</span>
+                    </div>
+                    <div class="step active">
+                        <span class="step-number">2</span>
+                        <span class="step-text">Checkout</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-text">Order Complete</span>
+                    </div>
+                </div>
+            </div>
+            <!-- MAIN FORM -->
+            <form method="post" action="{% url 'customers:place_order' %}">
+                {% csrf_token %}
+                <div class="payment-container">
+                    <!-- LEFT SIDE -->
+                    <div class="payment-left">
+                        <div class="payment-method">
+                            <h3>
+                                <i class="fas fa-map-marker-alt"></i> Shipping Address
+                            </h3>
+                            {% if addresses %}
+                                {% for address in addresses %}
+                                    <div class="address-card">
+                                        <label>
+                                            <input type="radio"
+                                                   name="address_id"
+                                                   value="{{ address.id }}"
+                                                   {% if address.is_default %}checked{% endif %}>
+                                            <strong>{{ address.full_name }}</strong>
+                                            <br>
+                                            {{ address.address_line1 }}
+                                            <br>
+                                            {{ address.city }}, {{ address.postal_code }}
+                                            <br>
+                                            {{ address.country }}
+                                            <br>
+                                            📞 {{ address.phone }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p>No saved address found.</p>
+                            {% endif %}
+                            <a href="{% url "customers:add_address" %}"
+                               class="btn btn-outline btn-block">
+                                <i class="fas fa-plus"></i> Add New Address
+                            </a>
+                        </div>
+                        <!-- SHIPPING METHOD -->
+                        <div class="payment-method">
+                            <h3>
+                                <i class="fas fa-shipping-fast"></i> Shipping Method
+                            </h3>
+                            {% comment %} <div class="shipping-option">
+                                <input type="radio" name="shipping_method" value="standard" checked>
+                                <label>
+                                    <strong>Standard Shipping</strong>
+                                    <p>3–5 business days — $5.99</p>
+                                </label>
+                            </div>
+                            <div class="shipping-option">
+                                <input type="radio" name="shipping_method" value="express">
+                                <label>
+                                    <strong>Express Shipping</strong>
+                                    <p>1–2 business days — $12.99</p>
+                                </label>
+                            </div> {% endcomment %}
+                            <div class="shipping-option">
+                                <input type="radio" name="shipping_method" value="free">
+                                <label>
+                                    <strong>Free Shipping</strong>
+                                    <p>5–7 business days — FREE</p>
+                                </label>
+                            </div>
+                        </div>
+                        <!-- PAYMENT METHOD -->
+                        <div class="payment-method">
+                            <h3>
+                                <i class="fas fa-credit-card"></i> Payment Method
+                            </h3>
+                            <div class="payment-option">
+                                <input type="radio" name="payment_method" value="sslcommerz" checked>
+                                <label>
+                                    <strong>Credit / Debit Card</strong>
+                                    <p>Secure payment via SSLCommerz</p>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input type="radio" name="payment_method" value="cod">
+                                <label>
+                                    <strong>Cash on Delivery</strong>
+                                    <p>Pay when you receive the order</p>
+                                </label>
+                            </div>
+                            <!-- SSLCommerz Notice -->
+                            <div class="payment-details">
+                                <p>
+                                    <i class="fas fa-lock"></i>
+                                    You will be redirected to SSLCommerz to complete your payment securely.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- RIGHT SIDE -->
+                    <div class="order-summary">
+                        <h3>Order Summary</h3>
+                        <div class="order-items">
+                            {% for item in cart_items %}
+                                <div class="order-item">
+                                    <div>
+                                        <strong>{{ item.product.name }}</strong>
+                                        <br>
+                                        Qty: {{ item.quantity }}
+                                    </div>
+                                    <div>${{ item.subtotal }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="order-totals">
+                            <div class="order-total-row">
+                                <span>Subtotal</span>
+                                <span>${{ cart.total_price }}</span>
+                            </div>
+                            <div class="order-total-row">
+                                <span>Shipping</span>
+                                <span>Calculated later</span>
+                            </div>
+                            <div class="order-total-row total">
+                                <span>Total</span>
+                                <span>${{ cart.total_price }}</span>
+                            </div>
+                        </div>
+                        <div class="terms-agreement">
+                            <input type="checkbox" required>
+                            <label>I agree to the Terms & Conditions</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fas fa-lock"></i> Place Order
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}

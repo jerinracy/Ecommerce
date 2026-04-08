@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+    <section class="add-address-section">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>
+                    {% if is_edit %}
+                        Update Address
+                    {% else %}
+                        Add New Address
+                    {% endif %}
+                </h1>
+                <p>
+                    {% if is_edit %}
+                        Update your saved shipping address
+                    {% else %}
+                        Add a new shipping address to your address book
+                    {% endif %}
+                </p>
+            </div>
+            <!-- Address Form -->
+            <div class="address-form-container">
+                <form class="address-form" method="post">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text"
+                                   name="fullName"
+                                   required
+                                   placeholder="Enter Your Name"
+                                   value="{{ address.full_name|default_if_none:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="tel"
+                                   name="phoneNumber"
+                                   required
+                                   placeholder="01234567890"
+                                   value="{{ address.phone|default_if_none:'' }}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address Line 1 *</label>
+                        <input type="text"
+                               name="addressLine1"
+                               required
+                               placeholder="Street address"
+                               value="{{ address.address_line1|default_if_none:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Address Line 2 (Optional)</label>
+                        <input type="text"
+                               name="addressLine2"
+                               placeholder="Apartment, suite, etc."
+                               value="{{ address.address_line2|default_if_none:'' }}">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City *</label>
+                            <input type="text"
+                                   name="city"
+                                   required
+                                   placeholder="Dhaka"
+                                   value="{{ address.city|default_if_none:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label>State / Province *</label>
+                            <input type="text"
+                                   name="state"
+                                   required
+                                   placeholder="Dhaka"
+                                   value="{{ address.state|default_if_none:'' }}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ZIP / Postal Code *</label>
+                            <input type="text"
+                                   name="postalCode"
+                                   required
+                                   placeholder="5800"
+                                   value="{{ address.postal_code|default_if_none:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label>Country *</label>
+                            <select name="country" required>
+                                <option value="">Select Country</option>
+                                <option value="Bangladesh"
+                                        {% if address.country == "Bangladesh" %}selected{% endif %}>Bangladesh</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address Label (Optional)</label>
+                        <input type="text"
+                               name="addressLabel"
+                               placeholder="Home, Work, etc."
+                               value="{{ address.label|default_if_none:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Instructions (Optional)</label>
+                        <textarea name="deliveryInstructions" rows="3" placeholder="Delivery notes...">{{ address.delivery_instructions|default_if_none:'' }}</textarea>
+                    </div>
+                    <!-- Default Checkbox -->
+                    <div class="checkbox-group">
+                        <input type="checkbox"
+                               name="setAsDefault"
+                               {% if address.is_default %}checked{% endif %}>
+                        <label>Set as default shipping address</label>
+                    </div>
+                    <!-- Actions -->
+                    <div class="form-actions">
+                        <a href="{% url 'customers:address_book' %}" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            {% if is_edit %}
+                                Update Address
+                            {% else %}
+                                Save Address
+                            {% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <!-- Back -->
+            <div class="back-to-address-book">
+                <a href="{% url 'customers:address_book' %}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Address Book
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

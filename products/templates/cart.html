@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+    <!-- Cart Section -->
+    <section class="cart-section">
+        <div class="container">
+            <!-- Header -->
+            <div class="cart-header">
+                <h1>Shopping Cart</h1>
+                <div class="cart-steps">
+                    <div class="step active">
+                        <span class="step-number">1</span>
+                        <span class="step-text">Shopping Cart</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-text">Checkout</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-text">Order Complete</span>
+                    </div>
+                </div>
+            </div>
+            <div class="cart-content">
+                <!-- Cart Items -->
+                <div class="cart-items">
+                    {% for item in cart.items.all %}
+                        <div class="cart-item">
+                            <!-- Image -->
+                            <div class="cart-item-img">
+                                <img src="{{ item.product.images.first.image.url }}"
+                                     alt="{{ item.product.name }}">
+                            </div>
+                            <!-- Details -->
+                            <div class="cart-item-details">
+                                <h3>{{ item.product.name }}</h3>
+                                <p class="item-category">{{ item.product.category.name }}</p>
+                                <div class="item-price">${{ item.product.base_price }}</div>
+                            </div>
+                            <!-- Quantity Controls -->
+                            <div class="cart-item-quantity">
+                                <!-- Decrease -->
+                                <form method="post" action="{% url 'update_cart_item' item.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="decrease">
+                                    <button type="submit" class="qty-btn minus">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                </form>
+                                <span class="qty-value">{{ item.quantity }}</span>
+                                <!-- Increase -->
+                                <form method="post" action="{% url 'update_cart_item' item.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="increase">
+                                    <button type="submit" class="qty-btn plus">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <!-- Item Total -->
+                            <div class="cart-item-total">${{ item.subtotal }}</div>
+                            <!-- Remove -->
+                            <div class="cart-item-actions">
+                                <form method="post" action="{% url 'remove_cart_item' item.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-icon" title="Remove Item">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p>Your cart is empty.</p>
+                    {% endfor %}
+                </div>
+                <!-- Cart Summary -->
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+                    <div class="summary-details">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>${{ cart.total_price }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>$0</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span>${{ cart.total_price }}</span>
+                        </div>
+                    </div>
+                    <!-- Actions -->
+                    <div class="cart-actions">
+                        <a href="{% url 'product_list' %}" class="btn btn-outline btn-block">
+                            <i class="fas fa-arrow-left"></i> Continue Shopping
+                        </a>
+                        <a href="{% url 'customers:checkout' %}"
+                           class="btn btn-primary btn-block">
+                            Proceed to Checkout <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <!-- Payment Icons -->
+                    <div class="payment-methods">
+                        <p>We Accept:</p>
+                        <div class="payment-icons">
+                            <i class="fab fa-cc-visa"></i>
+                            <i class="fab fa-cc-mastercard"></i>
+                            <i class="fab fa-cc-amex"></i>
+                            <i class="fab fa-cc-paypal"></i>
+                            <i class="fab fa-cc-apple-pay"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

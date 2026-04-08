@@ -1,0 +1,272 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>
+            {% block title %}StyleHub{% endblock %}
+        </title>
+        {# Google fonts & Font Awesome (kept as in your originals) #}
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600&display=swap"
+              rel="stylesheet">
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        {# Main CSS from your static folder #}
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        {# Page-specific extra CSS (optional) #}
+        {% block extra_css %}{% endblock %}
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        {# Top bar (used on many pages) #}
+        <div class="top-bar">
+            <div class="container">
+                <p>Free Shipping on Orders Over $50!</p>
+                <div class="top-links">
+                    {% if user.is_authenticated %}
+                        <span>Welcome, {{ user.get_full_name|default:user.username }}!</span>
+                        <a href=""><i class="far fa-heart"></i> Wishlist</a>
+                        <a href="{% url "customers:logout" %}">Logout</a>
+                    {% else %}
+                        <a href="{% url "customers:login" %}">Login</a>
+                        <a href="{% url "customers:signup" %}">Sign Up</a>
+                        <a href=""><i class="far fa-heart"></i> Wishlist</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {# Navigation (logo, menu, icons) #}
+        <nav class="navbar">
+            <div class="container nav-container">
+                <a href="{% url 'home' %}" class="logo">Style<span>Hub</span></a>
+                <div class="nav-menu">
+                    <ul class="nav-list">
+                        <li>
+                            <a href="{% url 'home' %}">Home</a>
+                        </li>
+                        <li class="dropdown">
+                            <a href="{% url 'product_list' %}">SHOP <i class="fas fa-chevron-down"></i></a>
+                            <div class="dropdown-content mega-menu">
+                                <div class="mega-menu-content">
+                                    {% for category in menu_categories %}
+                                        <div class="mega-menu-col">
+                                            <h4>
+                                                <a href="{% url 'product_list' %}?category={{ category.slug }}">{{ category.name }}</a>
+                                            </h4>
+                                            <ul>
+                                                {% for sub in category.children.all %}
+                                                    <li>
+                                                        <a href="{% url 'product_list' %}?category={{ sub.slug }}">{{ sub.name }}</a>
+                                                    </li>
+                                                {% empty %}
+                                                    <li>No subcategories</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <a href="">New Arrivals</a>
+                        </li>
+                        <li>
+                            <a href="">Trending</a>
+                        </li>
+                        <li>
+                            <a href="">Sale</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="nav-icons">
+                    <div class="search-box">
+                        <form action="" method="get" role="search">
+                            <input name="q"
+                                   type="text"
+                                   placeholder="Search products..."
+                                   id="searchInput"
+                                   value="{{ request.GET.q|default_if_none:'' }}">
+                            <button type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <a href=""><i class="far fa-heart"></i></a>
+                    <a href="{% url "cart_detail" %}" class="cart-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span class="cart-count">{{ cart.total_items|default:0 }}</span>
+                    </a>
+                    <a href="{% url "customers:profile" %}"><i class="far fa-user"></i></a>
+                    <button class="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        {# Mobile menu (kept from originals) #}
+        <div class="mobile-menu">
+            <button class="close-menu">
+                <i class="fas fa-times"></i>
+            </button>
+            <ul>
+                <li>
+                    <a href="{% url 'home' %}">Home</a>
+                </li>
+                <li class="mobile-dropdown">
+                    <a href="">Categories <i class="fas fa-chevron-down"></i></a>
+                    <ul class="mobile-submenu">
+                        <li>
+                            <a href="">Men</a>
+                        </li>
+                        <li>
+                            <a href="">Women</a>
+                        </li>
+                        <li>
+                            <a href="">Kids</a>
+                        </li>
+                        <li>
+                            <a href="">Accessories</a>
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="">New Arrivals</a>
+                </li>
+                <li>
+                    <a href="">Trending</a>
+                </li>
+                <li>
+                    <a href="">Sale</a>
+                </li>
+                <li>
+                    <a href="">Profile</a>
+                </li>
+                <li>
+                    <a href="">Wishlist</a>
+                </li>
+                <li>
+                    <a href="">Orders</a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li>
+                        <a href="{% url "customers:logout" %}">Logout</a>
+                    </li>
+                {% else %}
+                    <li>
+                        <a href="{% url "customers:login" %}">Login</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+        {# Messages Display #}
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible" role="alert">
+                        <div class="alert-content">
+                            {% if message.tags == 'error' or message.tags == 'danger' %}
+                                <i class="fas fa-exclamation-circle"></i>
+                            {% elif message.tags == 'success' %}
+                                <i class="fas fa-check-circle"></i>
+                            {% elif message.tags == 'warning' %}
+                                <i class="fas fa-exclamation-triangle"></i>
+                            {% elif message.tags == 'info' %}
+                                <i class="fas fa-info-circle"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle"></i>
+                            {% endif %}
+                            <span>{{ message }}</span>
+                        </div>
+                        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {# Main content block children will override #}
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+        {# Footer (shared across many of your pages) #}
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-col">
+                        <h3>
+                            Style<span>Hub</span>
+                        </h3>
+                        <p>Premium clothing for everyone. Quality fabrics, modern designs, and affordable prices.</p>
+                        <div class="social-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-pinterest"></i></a>
+                        </div>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Quick Links</h4>
+                        <ul>
+                            <li>
+                                <a href="{% url 'home' %}">Home</a>
+                            </li>
+                            <li>
+                                <a href="">Shop</a>
+                            </li>
+                            <li>
+                                <a href="">New Arrivals</a>
+                            </li>
+                            <li>
+                                <a href="">Sale</a>
+                            </li>
+                            <li>
+                                <a href="">My Account</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Customer Service</h4>
+                        <ul>
+                            <li>
+                                <a href="#">Contact Us</a>
+                            </li>
+                            <li>
+                                <a href="#">Shipping Policy</a>
+                            </li>
+                            <li>
+                                <a href="#">Return & Exchange</a>
+                            </li>
+                            <li>
+                                <a href="#">FAQs</a>
+                            </li>
+                            <li>
+                                <a href="#">Privacy Policy</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Contact Info</h4>
+                        <ul class="contact-info">
+                            <li>
+                                <i class="fas fa-map-marker-alt"></i> 123 Fashion Street, New York, NY
+                            </li>
+                            <li>
+                                <i class="fas fa-phone"></i> (123) 456-7890
+                            </li>
+                            <li>
+                                <i class="fas fa-envelope"></i> info@stylehub.com
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; {{ current_year|default:2023 }} StyleHub. All Rights Reserved.</p>
+                </div>
+            </div>
+        </footer>
+        {# Main JS bundle #}
+        <script src="{% static 'js/script.js' %}"></script>
+        {# Page-specific extra JS (optional) #}
+        {% block extra_js %}{% endblock %}
+    </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "extension": "html",
+  "ignore": "H014,H015,H016,H017,H030,T002,H031,H023,H021,T002,H029,T003,H006",
+  "profile": "django",
+  "indent": 2,
+  "use_editorconfig": true,
+  "format_css": true,
+  "format_js": true
+}

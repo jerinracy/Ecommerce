@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+    <!-- Hero Section -->
+    <!-- Slider/Hero Section -->
+    <section class="slider-section">
+        <div class="slider-container">
+            <div class="slider">
+                <!-- Slide 1 -->
+                <div class="slide active">
+                    <div class="slide-content">
+                        <h1>Summer Collection 2023</h1>
+                        <p>Discover the latest trends in fashion with our exclusive collection</p>
+                        <a href="{% url 'product_list' %}" class="btn btn-primary">Shop Now</a>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1600&q=80"
+                         alt="Summer Collection">
+                </div>
+                <!-- Slide 2 -->
+                <div class="slide">
+                    <div class="slide-content">
+                        <h1>New Arrivals</h1>
+                        <p>Explore our latest fashion arrivals for this season</p>
+                        <a href="{% url 'product_list' %}" class="btn btn-primary">View New Arrivals</a>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1600&q=80"
+                         alt="New Arrivals">
+                </div>
+                <!-- Slide 3 -->
+                <div class="slide">
+                    <div class="slide-content">
+                        <h1>Up to 50% Off</h1>
+                        <p>Don't miss our biggest sale of the season</p>
+                        <a href="{% url 'product_list' %}" class="btn btn-primary">Shop Sale</a>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1600&q=80"
+                         alt="Sale Banner">
+                </div>
+                <!-- Slider Controls -->
+                <button class="slider-btn prev-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="slider-btn next-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <!-- Slider Dots -->
+                <div class="slider-dots">
+                    <span class="dot active" data-slide="0"></span>
+                    <span class="dot" data-slide="1"></span>
+                    <span class="dot" data-slide="2"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Categories Section -->
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">Shop by Category</h2>
+            <div class="category-grid">
+                <div class="category-card">
+                    <a href="{% url 'product_list' %}?category=men">
+                        <img src="https://images.unsplash.com/photo-1520975916090-3105956dac38?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                             alt="Men's Clothing">
+                        <h3>Men</h3>
+                    </a>
+                </div>
+                <div class="category-card">
+                    <a href="{% url 'product_list' %}?category=women">
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80"
+                             alt="Women's Clothing">
+                        <h3>Women</h3>
+                    </a>
+                </div>
+                {% comment %} <div class="category-card">
+                    <a href="dashboard.html?cat=kids">
+                        <img src="https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Kids Clothing">
+                        <h3>Kids</h3>
+                    </a>
+                </div>
+                <div class="category-card">
+                    <a href="dashboard.html?cat=accessories">
+                        <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="Accessories">
+                        <h3>Accessories</h3>
+                    </a>
+                </div> {% endcomment %}
+            </div>
+        </div>
+    </section>
+    <!-- Featured Products -->
+    <section class="featured-products">
+        <div class="container">
+            <h2 class="section-title">Featured Products</h2>
+            <div class="product-grid" id="productGrid">
+                <!-- Products will be loaded by JavaScript -->
+            </div>
+            <div class="text-center">
+                <a href="{% url 'product_list' %}" class="btn btn-secondary">View All Products</a>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

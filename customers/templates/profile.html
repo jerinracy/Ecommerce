@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Profile | StyleHub{% endblock %}
+{% block content %}
+    <section class="profile-section">
+        <div class="container">
+            <!-- HEADER -->
+            <div class="profile-header">
+                <h1>My Account</h1>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-number">{{ orders_count|default:0 }}</span>
+                        <span class="stat-label">Orders</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{{ wishlist_count|default:0 }}</span>
+                        <span class="stat-label">Wishlist</span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-content">
+                <!-- SIDEBAR (UNCHANGED STRUCTURE) -->
+                <aside class="profile-sidebar">
+                    <div class="profile-info">
+                        <div class="profile-avatar">
+                            <img src="{% static 'images/default-avatar.jpg' %}" alt="User">
+                            <button class="avatar-edit">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                        </div>
+                        <div class="profile-name">
+                            <h3>{{ user.get_full_name|default:user.username }}</h3>
+                            <p>Member</p>
+                        </div>
+                    </div>
+                    <ul class="profile-menu">
+                        <li>
+                            <a class="active">
+                                <i class="fas fa-user"></i> My Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url "customers:order_history" %}">
+                                <i class="fas fa-shopping-bag"></i> Order History
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'customers:address_book' %}">
+                                <i class="fas fa-map-marker-alt"></i> Address Book
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'customers:logout' %}">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </aside>
+                <!-- MAIN CONTENT -->
+                <main class="profile-main">
+                    <div class="profile-tabs">
+                        <!-- TAB HEADERS -->
+                        <div class="tab-headers">
+                            <button class="tab-header active" data-tab="personal">Personal Info</button>
+                        </div>
+                        <!-- PERSONAL INFO TAB -->
+                        <div class="tab-content active" id="personal">
+                            <div class="tab-header-section">
+                                <h2>Personal Information</h2>
+                                <p>Your basic account details</p>
+                            </div>
+                            <form id="profileForm"
+                                  method="post"
+                                  action="{% url 'customers:update_profile' %}">
+                                {% csrf_token %}
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>First Name</label>
+                                        <input type="text" name="first_name" value="{{ user.first_name }}" disabled>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Last Name</label>
+                                        <input type="text" name="last_name" value="{{ user.last_name }}" disabled>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address</label>
+                                    <input type="email" name="email" value="{{ user.email }}" disabled>
+                                </div>
+                                <!-- ACTION BUTTONS -->
+                                <div class="form-actions" id="profileActions" style="display:none;">
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    <button type="button" class="btn btn-outline" id="cancelEditProfile">Cancel</button>
+                                </div>
+                            </form>
+                            <button class="btn btn-primary" id="editProfileBtn">
+                                <i class="fas fa-edit"></i> Update Profile
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+{% endblock %}

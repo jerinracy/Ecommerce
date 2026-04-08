@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Order Success | StyleHub{% endblock %}
+{% block content %}
+    <section class="order-success-section">
+        <div class="container">
+            <div class="success-card">
+                <!-- Success Icon -->
+                <div class="success-icon-wrapper">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="success-ripple"></div>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-header">
+                    <h1>Order Placed Successfully!</h1>
+                    <p class="success-message">Thank you for your purchase. We've received your order and will process it shortly.</p>
+                </div>
+
+                <!-- Order Details Card -->
+                <div class="order-details-card">
+                    <div class="order-info-header">
+                        <h3>
+                            <i class="fas fa-receipt"></i> Order Details
+                        </h3>
+                    </div>
+
+                    <div class="order-info-grid">
+                        <div class="info-item">
+                            <span class="info-label">
+                                <i class="fas fa-hashtag"></i> Order ID
+                            </span>
+                            <span class="info-value">#{{ order.id }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">
+                                <i class="fas fa-calendar-alt"></i> Order Date
+                            </span>
+                            <span class="info-value">{{ order.created_at|date:"F d, Y" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">
+                                <i class="fas fa-info-circle"></i> Status
+                            </span>
+                            <span class="info-value status-badge status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                        {% if order.payment_method %}
+                        <div class="info-item">
+                            <span class="info-label">
+                                <i class="fas fa-credit-card"></i> Payment Method
+                            </span>
+                            <span class="info-value">
+                                {% if order.payment_method == 'cod' %}
+                                    Cash on Delivery
+                                {% elif order.payment_method == 'sslcommerz' %}
+                                    Credit/Debit Card
+                                {% else %}
+                                    {{ order.payment_method|title }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="order-items-card">
+                    <h3>
+                        <i class="fas fa-shopping-bag"></i> Order Items
+                    </h3>
+                    <div class="order-items-list">
+                        {% for item in order.items.all %}
+                            <div class="order-item-row">
+                                <div class="item-image">
+                                    {% if item.variant.images.first %}
+                                        <img src="{{ item.variant.images.first.image.url }}" alt="{{ item.variant.name }}">
+                                    {% else %}
+                                        <div class="no-image">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="item-details">
+                                    <h4>{{ item.variant.name }}</h4>
+                                    <p class="item-meta">
+                                        Quantity: <strong>{{ item.quantity }}</strong>
+                                        {% if item.variant.category %}
+                                            <span class="separator">•</span>
+                                            {{ item.variant.category.name }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="item-price">
+                                    ${{ item.subtotal|floatformat:2 }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="order-summary-card">
+                    <h3>
+                        <i class="fas fa-calculator"></i> Order Summary
+                    </h3>
+                    <div class="summary-details">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>${{ order.subtotal|floatformat:2 }}</span>
+                        </div>
+                        {% if order.shipping_cost > 0 %}
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>${{ order.shipping_cost|floatformat:2 }}</span>
+                        </div>
+                        {% else %}
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span class="free-shipping">FREE</span>
+                        </div>
+                        {% endif %}
+                        {% if order.discount_amount > 0 %}
+                        <div class="summary-row discount">
+                            <span>Discount</span>
+                            <span>-${{ order.discount_amount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span>${{ order.total|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="success-actions">
+                    <a href="{% url 'customers:order_history' %}" class="btn btn-outline">
+                        <i class="fas fa-list"></i> View Order History
+                    </a>
+                    <a href="{% url 'product_list' %}" class="btn btn-primary">
+                        <i class="fas fa-shopping-bag"></i> Continue Shopping
+                    </a>
+                </div>
+
+                <!-- Help Text -->
+                <div class="help-text">
+                    <p>
+                        <i class="fas fa-envelope"></i>
+                        A confirmation email has been sent to <strong>{{ order.customer.user.email }}</strong>
+                    </p>
+                    <p>
+                        <i class="fas fa-question-circle"></i>
+                        Need help? <a href="#">Contact our support team</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

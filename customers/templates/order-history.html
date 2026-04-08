@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+    <section class="order-history-section">
+        <div class="container">
+            <!-- HEADER -->
+            <div class="order-history-header">
+                <h1>Order History</h1>
+                <div class="order-filters">
+                    <select id="timeFilter">
+                        <option value="all">All Time</option>
+                        <option value="30">Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="365">Last Year</option>
+                    </select>
+                    <select id="statusFilter">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="canceled">Canceled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="order-history-content">
+                <!-- SIDEBAR -->
+                <aside class="order-sidebar">
+                    <div class="order-summary-card">
+                        <h3>Order Summary</h3>
+                        <div class="summary-stats">
+                            <div class="summary-stat">
+                                <span class="stat-number">{{ total_orders }}</span>
+                                <span class="stat-label">Total Orders</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="stat-number">৳{{ total_spent }}</span>
+                                <span class="stat-label">Total Spent</span>
+                            </div>
+                            <div class="summary-stat">
+                                <span class="stat-number">{{ delivered_count }}</span>
+                                <span class="stat-label">Delivered</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="quick-actions">
+                        <h3>Quick Actions</h3>
+                        <button class="btn btn-outline btn-block" id="trackOrderBtn">
+                            <i class="fas fa-shipping-fast"></i> Track Order
+                        </button>
+                        <button class="btn btn-outline btn-block" id="returnItemBtn">
+                            <i class="fas fa-undo"></i> Start a Return
+                        </button>
+                        <button class="btn btn-outline btn-block" id="contactSupportBtn">
+                            <i class="fas fa-headset"></i> Contact Support
+                        </button>
+                    </div>
+                </aside>
+                <!-- MAIN CONTENT -->
+                <main class="order-main">
+                    <div class="orders-list">
+                        {% for order in orders %}
+                            <div class="order-card">
+                                <!-- ORDER HEADER -->
+                                <div class="order-header">
+                                    <div class="order-info">
+                                        <h3>Order #{{ order.id }}</h3>
+                                        <p class="order-date">Placed on {{ order.created_at|date:"F d, Y" }}</p>
+                                    </div>
+                                    <div class="order-status {{ order.status }}">
+                                        {% if order.status == 'delivered' %}
+                                            <i class="fas fa-check-circle"></i>
+                                        {% elif order.status == 'shipped' %}
+                                            <i class="fas fa-shipping-fast"></i>
+                                        {% elif order.status == 'confirmed' %}
+                                            <i class="fas fa-check"></i>
+                                        {% elif order.status == 'pending' %}
+                                            <i class="fas fa-clock"></i>
+                                        {% else %}
+                                            <i class="fas fa-times-circle"></i>
+                                        {% endif %}
+                                        <span>{{ order.get_status_display }}</span>
+                                    </div>
+                                </div>
+                                <!-- ORDER ITEMS PREVIEW -->
+                                <div class="order-items-preview">
+                                    {% for item in order.items.all|slice:":2" %}
+                                        <div class="order-item-preview">
+                                            <div class="item-img">
+                                                {% if item.variant and item.variant.default_image %}
+                                                    <img src="{{ item.variant.default_image }}" alt="{{ item.variant.name }}">
+                                                {% else %}
+                                                    <div class="no-image">
+                                                        <i class="fas fa-image"></i>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="item-info">
+                                                <h4>{{ item.variant.name|default:"Product" }}</h4>
+                                                <p>Qty: {{ item.quantity }}</p>
+                                            </div>
+                                            <div class="item-price">৳{{ item.unit_price }}</div>
+                                        </div>
+                                    {% endfor %}
+                                    {% if order.items.count > 2 %}
+                                        <div class="more-items">
+                                            <span>+{{ order.items.count|add:"-2" }} more item(s)</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <!-- ORDER FOOTER -->
+                                <div class="order-footer">
+                                    <div class="order-total">
+                                        <span>Total:</span>
+                                        <span class="total-amount">৳{{ order.total }}</span>
+                                    </div>
+                                    <div class="order-actions">
+                                        <button class="btn btn-outline" onclick="viewOrderDetails('{{ order.id }}')">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </button>
+                                        {% if order.status != 'canceled' %}
+                                            <button class="btn btn-primary" onclick="reorder('{{ order.id }}')">
+                                                <i class="fas fa-redo"></i> Reorder
+                                            </button>
+                                        {% endif %}
+                                        {% if order.status == 'pending' or order.status == 'confirmed' %}
+                                            <form method="post"
+                                                  action="{% url 'customers:cancel_order' order.id %}"
+                                                  style="display:inline">
+                                                {% csrf_token %}
+                                                <button class="btn btn-outline">
+                                                    <i class="fas fa-times-circle"></i> Cancel
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="empty-orders">
+                                <div class="empty-state">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    <h3>No Orders Found</h3>
+                                    <p>You haven't placed any orders yet.</p>
+                                    <a href="{% url 'product_list' %}" class="btn btn-primary">Start Shopping</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+    <!-- ORDER DETAILS MODAL (JS HANDLED) -->
+    <div class="modal" id="orderDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Order Details</h2>
+                <button class="modal-close" id="closeModalBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Loaded by JS -->
+            </div>
+        </div>
+    </div>
+{% endblock %}

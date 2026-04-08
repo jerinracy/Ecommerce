@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+    <section class="address-book-section">
+        <div class="container">
+            <div class="page-header">
+                <h1>My Address Book</h1>
+                <p>Manage your shipping addresses for faster checkout</p>
+            </div>
+            <!-- Add New Address -->
+            <div class="add-address-btn-container">
+                <a href="{% url 'customers:add_address' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add New Address
+                </a>
+            </div>
+            <!-- Address List -->
+            <div class="address-list">
+                {% for address in addresses %}
+                    <div class="address-card {% if address.is_default %}default{% endif %}">
+                        <div class="address-header">
+                            <h3>
+                                {{ address.full_name }}
+                                {% if address.label %}({{ address.label }}){% endif %}
+                            </h3>
+                            {% if address.is_default %}<span class="address-badge">Default</span>{% endif %}
+                        </div>
+                        <div class="address-details">
+                            <p>{{ address.address_line1 }}</p>
+                            {% if address.address_line2 %}<p>{{ address.address_line2 }}</p>{% endif %}
+                            <p>
+                                {{ address.city }},
+                                {{ address.state }}
+                                {{ address.postal_code }}
+                            </p>
+                            <p>{{ address.country }}</p>
+                            <p>
+                                <i class="fas fa-phone"></i> {{ address.phone }}
+                            </p>
+                            {% if address.delivery_instructions %}
+                                <p class="instructions">
+                                    <strong>Delivery Instructions:</strong>
+                                    {{ address.delivery_instructions }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div class="address-actions">
+                            {% if address.is_default %}
+                                <button class="btn btn-outline btn-sm" disabled>
+                                    <i class="fas fa-check"></i> Default
+                                </button>
+                            {% else %}
+                                <form method="post"
+                                      action="{% url 'customers:set_default_address' address.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline btn-sm">
+                                        <i class="fas fa-check-circle"></i> Set as Default
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <a href="{% url 'customers:edit_address' address.id %}"
+                               class="btn btn-outline btn-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form method="post"
+                                  action="{% url 'customers:delete_address' address.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No addresses saved yet.</p>
+                {% endfor %}
+            </div>
+            <!-- Back to Profile -->
+            <div class="back-to-profile">
+                <a href="{% url "customers:profile" %}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Profile
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock content %}

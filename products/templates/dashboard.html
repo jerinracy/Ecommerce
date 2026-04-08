@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+    <!-- Dashboard Content -->
+    <div class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1>Shop Our Collection</h1>
+                <p>Discover the perfect pieces for your wardrobe</p>
+            </div>
+            <div class="dashboard-content">
+                <!-- Sidebar Filters -->
+                <aside class="sidebar">
+                    <div class="filter-section">
+                        <h3>Categories</h3>
+                        <ul class="filter-list">
+                            <li>
+                                <a href="{% url 'product_list' %}" class="active">All Products</a>
+                            </li>
+                            {% for category in menu_categories %}
+                                <li>
+                                    <a href="{% url 'product_list' %}?category={{ category.slug }}">{{ category.name }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="filter-section">
+                        <h3>Price Range</h3>
+                        <div class="price-range">
+                            <input type="range"
+                                   min="0"
+                                   max="500"
+                                   value="250"
+                                   class="slider"
+                                   id="priceRange">
+                            <div class="price-values">
+                                <span>$0</span>
+                                <span>$500</span>
+                            </div>
+                            <p>
+                                Selected: <span id="selectedPrice">$250</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="filter-section">
+                        <h3>Colors</h3>
+                        <div class="color-options">
+                            <div class="color-option"
+                                 style="background-color: #000"
+                                 data-color="black"></div>
+                            <div class="color-option"
+                                 style="background-color: #fff;
+                                        border: 1px solid #ddd"
+                                 data-color="white"></div>
+                            <div class="color-option"
+                                 style="background-color: #4a4a4a"
+                                 data-color="gray"></div>
+                            <div class="color-option"
+                                 style="background-color: #8b4513"
+                                 data-color="brown"></div>
+                            <div class="color-option"
+                                 style="background-color: #1e40af"
+                                 data-color="blue"></div>
+                            <div class="color-option"
+                                 style="background-color: #dc2626"
+                                 data-color="red"></div>
+                            <div class="color-option"
+                                 style="background-color: #16a34a"
+                                 data-color="green"></div>
+                            <div class="color-option"
+                                 style="background-color: #eab308"
+                                 data-color="yellow"></div>
+                        </div>
+                    </div>
+                    <div class="filter-section">
+                        <h3>Size</h3>
+                        <div class="size-options">
+                            <button class="size-btn" data-size="XS">XS</button>
+                            <button class="size-btn" data-size="S">S</button>
+                            <button class="size-btn active" data-size="M">M</button>
+                            <button class="size-btn" data-size="L">L</button>
+                            <button class="size-btn" data-size="XL">XL</button>
+                            <button class="size-btn" data-size="XXL">XXL</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block">Apply Filters</button>
+                    <button class="btn btn-outline btn-block">Reset Filters</button>
+                </aside>
+                <!-- Main Products Area -->
+                <main class="products-area">
+                    <div class="products-header">
+                        <p>{{ total_products }} product{{ total_products|pluralize }} found</p>
+                        <div class="sort-options">
+                            <select id="sortSelect">
+                                <option value="featured">Featured</option>
+                                <option value="newest">Newest</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="popular">Most Popular</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="product-grid" id="dashboardProductGrid">
+                        {% for product in products %}
+                            <div class="product-card" data-id="{{ product.id }}">
+                                <a href="{% url 'product_detail' product.id %}" class="product-link">
+                                    <div class="product-img">
+                                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+                                        {% if product.discount_percent %}<span class="product-badge">Sale</span>{% endif %}
+                                    </div>
+                                </a>
+                                <div class="product-info">
+                                    <h3 class="product-title">
+                                        <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+                                    </h3>
+                                    <p class="product-category">{{ product.category.name }}</p>
+                                    <div class="product-price">
+                                        <span class="current-price">${{ product.base_price }}</span>
+                                        {% if product.old_price %}<span class="original-price">${{ product.old_price }}</span>{% endif %}
+                                    </div>
+                                    <form action="{% url 'add_to_cart' product.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button class="btn btn-primary btn-block add-to-cart-btn"
+                                                data-product-id="{{ product.id }}">Add to Cart</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p>No products found.</p>
+                        {% endfor %}
+                    </div>
+                    <div class="pagination">
+                        <!-- Previous -->
+                        {% if page_obj.has_previous %}
+                            <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                               class="pagination-btn">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        {% else %}
+                            <button class="pagination-btn" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        {% endif %}
+                        <!-- Page numbers -->
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <button class="pagination-btn active">{{ num }}</button>
+                            {% else %}
+                                <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}page={{ num }}"
+                                   class="pagination-btn">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
+                        <!-- Next -->
+                        {% if page_obj.has_next %}
+                            <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}page={{ page_obj.next_page_number }}"
+                               class="pagination-btn">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% else %}
+                            <button class="pagination-btn" disabled>
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        {% endif %}
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

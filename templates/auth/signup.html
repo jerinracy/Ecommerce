@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block content %}
+    <!-- Sign Up Form - Centered without image -->
+    <div class="auth-container">
+        <div class="auth-form">
+            <h2>Create Account</h2>
+            <p>Sign up to start shopping with us</p>
+            <form id="signupForm" method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="fullName">First Name</label>
+                    <input type="text"
+                           id="fullName"
+                           name="first_name"
+                           placeholder="Enter your First name"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="fullName">Last Name</label>
+                    <input type="text"
+                           id="fullName"
+                           name="last_name"
+                           placeholder="Enter your Last name"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Enter your email"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password"
+                           id="password"
+                           name="password1"
+                           placeholder="Create a password"
+                           required>
+                    <small>Must be at least 8 characters with numbers and letters</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password"
+                           id="confirmPassword"
+                           name="password2"
+                           placeholder="Confirm your password"
+                           required>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">
+                        I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a>
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                <div class="divider">
+                    <span>Or sign up with</span>
+                </div>
+                <a href="{% provider_login_url 'google' %}"
+                   class="btn btn-google btn-block">
+                    <i class="icon-google"></i> Sign up with Google
+                </a>
+                <p class="auth-link">
+                    Already have an account? <a href="{% url "customers:login" %}">Log in</a>
+                </p>
+            </form>
+        </div>
+    </div>
+{% endblock content %}
